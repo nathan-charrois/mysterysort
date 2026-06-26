@@ -1,5 +1,6 @@
 import { Badge, Box, Divider, Group, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 
+import { GameLeaderboard } from '~/components/Game/components/GameLeaderboard'
 import { useGame } from '~/components/Game/hooks/useGame'
 import {
   getEndStateLabel,
@@ -26,6 +27,7 @@ export function AnswerReveal() {
         <Text c="dimmed" size="sm">{axis.answerLabel}</Text>
         <Text mt="sm">{puzzle.explanation}</Text>
       </Box>
+      {save.status === 'won' ? <GameLeaderboard /> : null}
       <Divider />
       <Stack gap="xs">
         {puzzle.items.map((item, index) => (

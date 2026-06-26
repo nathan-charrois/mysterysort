@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import {
@@ -33,6 +33,11 @@ import {
   MIN_GUESSES_LEFT,
 } from '~/constants'
 import { getAnswerItemIds, getPuzzlePath } from '~/data/puzzles'
+import {
+  buildScoreInput,
+  getStoredPlayerId,
+  savePlayScore,
+} from '~/utils/api'
 
 type GameProviderProps = {
   children: ReactNode
@@ -46,6 +51,7 @@ export function GameProvider({ children, selectedCatalogSlug, catalogOpenFromRou
   const location = useLocation()
   const { history, save, updateSave } = useSession(puzzle)
   const [catalogOpened, setCatalogOpened] = useState(catalogOpenFromRoute)
+  const lastSyncedScoreKey = useRef<string | undefined>(undefined)
 
   useEffect(() => {
     setCatalogOpened(catalogOpenFromRoute)
@@ -64,6 +70,30 @@ export function GameProvider({ children, selectedCatalogSlug, catalogOpenFromRou
   const orderedItems = useMemo(() => getOrderedItems(save.order, puzzle), [puzzle, save.order])
   const isPlaying = save.status === 'playing'
   const guessesLeft = Math.max(MIN_GUESSES_LEFT, save.maxGuesses - save.guessCount)
+
+  useEffect(() => {
+    if (save.status === 'playing') {
+      return
+    }
+
+    const playerId = getStoredPlayerId()
+
+    if (!playerId) {
+      return
+    }
+
+    const scoreKey = `${playerId}:${puzzle.name}:${save.updatedAt}`
+
+    if (lastSyncedScoreKey.current === scoreKey) {
+      return
+    }
+
+    lastSyncedScoreKey.current = scoreKey
+
+    savePlayScore(buildScoreInput(playerId, puzzle, save)).catch(() => {
+      lastSyncedScoreKey.current = undefined
+    })
+  }, [puzzle, save])
 
   function updateOrder(order: string[]) {
     if (!isPlaying || order.join('|') === save.order.join('|')) {

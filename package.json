@@ -5,6 +5,7 @@
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
+    "api": "node server/index.js",
     "start": "npm run build && serve -l 3000 ./build/client",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint . --fix"
@@ -16,6 +17,8 @@
     "@mantine/hooks": "^8.3.2",
     "@react-router/node": "^7.7.1",
     "@react-router/serve": "^7.7.1",
+    "better-sqlite3": "^12.11.1",
+    "express": "^5.2.1",
     "isbot": "^5.1.27",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

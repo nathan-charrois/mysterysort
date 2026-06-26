@@ -2,6 +2,7 @@ import { type ReactNode } from 'react'
 import { Box, Container, Group, Stack, Text, Title } from '@mantine/core'
 
 import { Logo } from '~/components/AppLayout/Logo'
+import { PlayerProfile } from '~/components/AppLayout/PlayerProfile'
 import {
   APP_CONTAINER_SIZE,
   APP_TAGLINE,
@@ -39,7 +40,10 @@ export function AppLayout({ children, badges, nav, title, subtitle = APP_TAGLINE
                   )
                 : null}
             </Stack>
-            {nav ? <Group gap="xs">{nav}</Group> : null}
+            <Group gap="xs" justify="flex-end">
+              <PlayerProfile />
+              {nav}
+            </Group>
           </Group>
           {children}
         </Stack>
