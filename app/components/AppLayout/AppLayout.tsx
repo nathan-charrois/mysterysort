@@ -18,36 +18,26 @@ type AppLayoutProps = {
 
 export function AppLayout({ children, badges, nav, title, subtitle = APP_TAGLINE }: AppLayoutProps) {
   return (
-    <Box
-      mih="100vh"
-      style={theme => ({
-        backgroundColor: theme.other.appBackground as string,
-        color: theme.other.text as string,
-      })}
-    >
-      <Container size={APP_CONTAINER_SIZE} px="md" py={{ base: 'md', sm: 'xl' }}>
-        <Stack gap="lg">
-          <Group justify="space-between" align="flex-start" gap="md">
-            <Stack gap="xs">
-              <Logo />
-              {badges}
-              {title
-                ? (
-                    <Box>
-                      <Title order={1}>{title}</Title>
-                      <Text c="dimmed" size="sm">{subtitle}</Text>
-                    </Box>
-                  )
-                : null}
-            </Stack>
-            <Group gap="xs" justify="flex-end">
-              <PlayerProfile />
-              {nav}
-            </Group>
+    <Container size={APP_CONTAINER_SIZE} px="md" py={{ base: 'md', sm: 'xl' }}>
+      <Stack gap="lg">
+        <Group justify="space-between" align="flex-start" gap="md">
+          <Stack gap="xs">
+            <Logo />
+            {badges}
+            {title && (
+              <Box>
+                <Title order={1}>{title}</Title>
+                <Text c="dimmed" size="sm">{subtitle}</Text>
+              </Box>
+            )}
+          </Stack>
+          <Group gap="xs" justify="flex-end">
+            <PlayerProfile />
+            {nav}
           </Group>
-          {children}
-        </Stack>
-      </Container>
-    </Box>
+        </Group>
+        {children}
+      </Stack>
+    </Container>
   )
 }

@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core'
 
-import { theme } from '~/utils/theme'
+import theme from '~/utils/theme'
 
 type Props = {
   children: React.ReactNode

@@ -6,17 +6,7 @@ export function LastGuessStrip() {
   const { latestGuess, save } = useGame()
 
   if (!latestGuess) {
-    return (
-      <Paper
-        p="sm"
-        withBorder
-        style={theme => ({
-          backgroundColor: theme.other.surface as string,
-        })}
-      >
-        <Text size="sm" c="dimmed" ta="center">No guesses yet.</Text>
-      </Paper>
-    )
+    return null
   }
 
   const { exact, close, far, pairs } = latestGuess.summary

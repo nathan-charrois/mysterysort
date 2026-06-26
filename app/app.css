@@ -5,3 +5,7 @@ html,
 body {
   min-height: 100%;
 }
+
+body {
+  background-color: #f5f1ec;
+}

@@ -52,7 +52,7 @@ const far: MantineColorsTuple = [
   '#212529',
 ]
 
-export const theme = createTheme({
+const theme = createTheme({
   fontFamily: '"Google Sans Flex", system-ui, sans-serif',
   headings: {
     fontFamily: '"Google Sans Flex", system-ui, sans-serif',
@@ -66,10 +66,6 @@ export const theme = createTheme({
     close,
     far,
   },
-  other: {
-    appBackground: '#f7f1eb',
-    surface: '#fffdf9',
-    border: '#ded7cf',
-    text: '#202124',
-  },
 })
+
+export default theme

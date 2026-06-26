@@ -1,4 +1,4 @@
-import { type DragEvent, useState } from 'react'
+import { type DragEvent, useMemo, useState } from 'react'
 import {
   ArrowDown01Icon,
   ArrowUp01Icon,
@@ -49,6 +49,7 @@ type SortProps = {
   lockedItemIds: Set<string>
   pinnedItemIds: Set<string>
   isDisabled: boolean
+  showAnswerDetails?: boolean
   onReorderItem: (fromIndex: number, toIndex: number) => void
   onMoveItem: (fromIndex: number, direction: MoveDirection) => void
   onTogglePinnedItem: (itemId: string) => void
@@ -63,6 +64,7 @@ type SortTileProps = {
   isLocked: boolean
   isPinned: boolean
   isDisabled: boolean
+  showAnswerDetails: boolean
   onDragStart: (index: number) => void
   onDragOver: (event: DragEvent<HTMLDivElement>) => void
   onDrop: (index: number) => void
@@ -77,6 +79,7 @@ export function Sort({
   lockedItemIds,
   pinnedItemIds,
   isDisabled,
+  showAnswerDetails = false,
   onReorderItem,
   onMoveItem,
   onTogglePinnedItem,
@@ -105,6 +108,7 @@ export function Sort({
           isLocked={lockedItemIds.has(item.id)}
           isPinned={pinnedItemIds.has(item.id)}
           isDisabled={isDisabled}
+          showAnswerDetails={showAnswerDetails}
           onDragStart={setDraggedIndex}
           onDragOver={event => event.preventDefault()}
           onDrop={handleDrop}
@@ -125,6 +129,7 @@ function SortTile({
   isLocked,
   isPinned,
   isDisabled,
+  showAnswerDetails,
   onDragStart,
   onDragOver,
   onDrop,
@@ -135,76 +140,103 @@ function SortTile({
   const canMoveUp = !isDisabled && !isFixed && index > SORT_FIRST_INDEX
   const canMoveDown = !isDisabled && !isFixed && index < totalItems - NEXT_INDEX_OFFSET
 
+  const content = useMemo(() => {
+    if (showAnswerDetails) {
+      return (
+        <Text style={{ overflowWrap: 'anywhere' }}>
+          <Text span fw={650}>{item.label}</Text>
+          {' '}
+          <Text span size="sm" c="dimmed">
+            {item.valueLabel}
+            {' - '}
+            {item.note}
+          </Text>
+        </Text>
+      )
+    }
+    else {
+      return (
+        <>
+          <Text fw={650} style={{ overflowWrap: 'anywhere' }}>{item.label}</Text>
+          <Text size="xs" c="dimmed">{getTileStatusText(feedbackKind, isLocked, isPinned)}</Text>
+        </>
+      )
+    }
+  }, [showAnswerDetails, item, feedbackKind, isLocked, isPinned])
+
   return (
     <Box>
       <Paper
-        draggable={!isDisabled && !isFixed}
+        draggable={!showAnswerDetails && !isDisabled && !isFixed}
         onDragStart={() => onDragStart(index)}
         onDragOver={onDragOver}
         onDrop={() => onDrop(index)}
         p="sm"
         shadow="xs"
-        style={theme => getTileStyle(theme, feedbackKind, isFixed)}
+        style={theme => getTileStyle(theme, feedbackKind, isFixed, isDisabled || showAnswerDetails)}
       >
         <Box
           style={{
             alignItems: 'center',
             display: 'grid',
             gap: 'var(--mantine-spacing-xs)',
-            gridTemplateColumns: SORT_TILE_GRID_COLUMNS,
+            gridTemplateColumns: showAnswerDetails ? 'max-content minmax(0, 1fr)' : SORT_TILE_GRID_COLUMNS,
             minHeight: SORT_TILE_MIN_HEIGHT,
           }}
         >
           <ThemeIcon radius="xl" size={SORT_TILE_RANK_SIZE} variant="light" color="mystery">
             <Text size="xs" fw={700}>{index + DISPLAY_POSITION_OFFSET}</Text>
           </ThemeIcon>
-          <ThemeIcon
-            radius="sm"
-            size={SORT_TILE_GRIP_SIZE}
-            variant="light"
-            color={getGripColor(isLocked, isPinned)}
-          >
-            <HugeiconsIcon icon={isLocked ? LockIcon : DragDropVerticalIcon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
-          </ThemeIcon>
+          {!showAnswerDetails && (
+            <ThemeIcon
+              radius="sm"
+              size={SORT_TILE_GRIP_SIZE}
+              variant="light"
+              color={getGripColor(isLocked, isPinned)}
+            >
+              <HugeiconsIcon icon={isLocked ? LockIcon : DragDropVerticalIcon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+            </ThemeIcon>
+          )}
           <Box miw={0}>
-            <Text fw={650} style={{ overflowWrap: 'anywhere' }}>{item.label}</Text>
-            <Text size="xs" c="dimmed">{getTileStatusText(feedbackKind, isLocked, isPinned)}</Text>
+            {content}
           </Box>
-          <Group gap={4} wrap="nowrap" justify="flex-end">
-            <Tooltip label={isPinned ? 'Unpin item' : 'Pin item'}>
-              <ActionIcon
-                variant={isPinned ? 'filled' : 'subtle'}
-                color={isPinned ? 'close' : 'far'}
-                aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
-                disabled={isDisabled || isLocked}
-                onClick={() => onTogglePin(item.id)}
-              >
-                <HugeiconsIcon icon={isPinned ? PinOffIcon : PinIcon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label="Move up">
-              <ActionIcon
-                variant="subtle"
-                color="mystery"
-                aria-label={`Move ${item.label} up`}
-                disabled={!canMoveUp}
-                onClick={() => onMove(index, -1)}
-              >
-                <HugeiconsIcon icon={ArrowUp01Icon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label="Move down">
-              <ActionIcon
-                variant="subtle"
-                color="mystery"
-                aria-label={`Move ${item.label} down`}
-                disabled={!canMoveDown}
-                onClick={() => onMove(index, 1)}
-              >
-                <HugeiconsIcon icon={ArrowDown01Icon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
-              </ActionIcon>
-            </Tooltip>
-          </Group>
+          {!showAnswerDetails && (
+            <Group gap={4} wrap="nowrap" justify="flex-end">
+              <Tooltip label={isPinned ? 'Unpin item' : 'Pin item'}>
+                <ActionIcon
+                  variant={isPinned ? 'filled' : 'subtle'}
+                  color={isPinned ? 'close' : 'far'}
+                  aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
+                  disabled={isDisabled || isLocked}
+                  onClick={() => onTogglePin(item.id)}
+                >
+                  <HugeiconsIcon icon={isPinned ? PinOffIcon : PinIcon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+                </ActionIcon>
+              </Tooltip>
+              <Tooltip label="Move up">
+                <ActionIcon
+                  variant="subtle"
+                  color="mystery"
+                  aria-label={`Move ${item.label} up`}
+                  disabled={!canMoveUp}
+                  onClick={() => onMove(index, -1)}
+                >
+                  <HugeiconsIcon icon={ArrowUp01Icon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+                </ActionIcon>
+              </Tooltip>
+              <Tooltip label="Move down">
+                <ActionIcon
+                  variant="subtle"
+                  color="mystery"
+                  aria-label={`Move ${item.label} down`}
+                  disabled={!canMoveDown}
+                  onClick={() => onMove(index, 1)}
+                >
+                  <HugeiconsIcon icon={ArrowDown01Icon} size={ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          )}
         </Box>
       </Paper>
       {pairAfter
@@ -220,14 +252,14 @@ function SortTile({
   )
 }
 
-function getTileStyle(theme: MantineTheme, feedbackKind: FeedbackKind | undefined, isFixed: boolean) {
+function getTileStyle(theme: MantineTheme, feedbackKind: FeedbackKind | undefined, isFixed: boolean, isDisabled: boolean) {
   const feedbackStyles = feedbackKind ? getFeedbackStyle(theme, feedbackKind) : {}
 
   return {
     ...feedbackStyles,
     border: `1px solid ${getTileBorderColor(theme, feedbackKind)}`,
     color: theme.other.text as string,
-    cursor: isFixed ? 'default' : 'grab',
+    cursor: isDisabled || isFixed ? 'default' : 'grab',
     transition: `background-color ${SORT_TILE_TRANSITION_DURATION_MS}ms ease, border-color ${SORT_TILE_TRANSITION_DURATION_MS}ms ease, box-shadow ${SORT_TILE_TRANSITION_DURATION_MS}ms ease`,
   }
 }
