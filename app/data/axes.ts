@@ -5,6 +5,7 @@ export type PuzzleKind
     | 'object_history'
     | 'pop_culture_metadata'
     | 'science_world'
+    | 'fictional_world_properties'
 
 export type CulturalAxisFamily
   = | 'cultural_artifact_metadata'
@@ -39,6 +40,57 @@ export type AxisDefinition = {
 }
 
 export const AXIS_DEFINITIONS = {
+  opening_year: {
+    kind: 'object_history',
+    family: 'cultural_objects',
+    label: 'Opening or completion year',
+    answerLabel: 'Oldest opening to newest opening',
+    sortDirection: 'asc',
+    valueKind: 'year',
+    defaultPrompt: 'Sort from earliest to latest.',
+  },
+
+  duration: {
+    kind: 'science_world',
+    family: 'food_culture',
+    label: 'Approximate duration',
+    answerLabel: 'Shortest duration to longest duration',
+    sortDirection: 'asc',
+    valueKind: 'duration',
+    defaultPrompt: 'Sort from shortest to longest.',
+  },
+
+  tv_episode_count: {
+    kind: 'pop_culture_metadata',
+    family: 'cultural_artifact_metadata',
+    label: 'Total episode count',
+    answerLabel: 'Fewest episodes to most episodes',
+    sortDirection: 'asc',
+    valueKind: 'count',
+    unit: 'episodes',
+    defaultPrompt: 'Sort from fewest to most.',
+  },
+
+  pokedex_number: {
+    kind: 'fictional_world_properties',
+    family: 'fictional_world_properties',
+    label: 'Pokédex number',
+    answerLabel: 'Lowest Pokédex number to highest Pokédex number',
+    sortDirection: 'asc',
+    valueKind: 'ordinal',
+    defaultPrompt: 'Sort from lowest to highest.',
+  },
+
+  calendar_day_of_year: {
+    kind: 'chronology',
+    family: 'cultural_objects',
+    label: 'Calendar day of the year',
+    answerLabel: 'Earliest in the year to latest in the year',
+    sortDirection: 'asc',
+    valueKind: 'ordinal',
+    unit: 'day of year',
+    defaultPrompt: 'Sort from earliest to latest in the year.',
+  },
   title_word_count: {
     kind: 'title_word',
     family: 'cultural_artifact_metadata',
