@@ -10,9 +10,11 @@ import {
   DISPLAY_POSITION_OFFSET,
   SORT_TILE_RANK_SIZE,
 } from '~/constants'
+import { getPuzzleAxisDefinition } from '~/data/axes'
 
 export function AnswerReveal() {
   const { puzzle, save } = useGame()
+  const axis = getPuzzleAxisDefinition(puzzle)
 
   return (
     <Stack gap="md">
@@ -20,8 +22,8 @@ export function AnswerReveal() {
         <Badge color={getStatusColor(save.status)} mb="xs">
           {getEndStateLabel(save.status)}
         </Badge>
-        <Title order={2}>{puzzle.rule}</Title>
-        <Text c="dimmed" size="sm">{puzzle.answerLabel}</Text>
+        <Title order={2}>{axis.label}</Title>
+        <Text c="dimmed" size="sm">{axis.answerLabel}</Text>
         <Text mt="sm">{puzzle.explanation}</Text>
       </Box>
       <Divider />

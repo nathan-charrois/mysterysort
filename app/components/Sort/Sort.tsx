@@ -25,8 +25,8 @@ import {
 import {
   type FeedbackKind,
   type ItemFeedback,
+  type MoveDirection,
   type PuzzleItem,
-  type SortDirection,
 } from '~/components/Game/context/GameContext'
 import {
   DISPLAY_POSITION_OFFSET,
@@ -50,7 +50,7 @@ type SortProps = {
   pinnedItemIds: Set<string>
   isDisabled: boolean
   onReorderItem: (fromIndex: number, toIndex: number) => void
-  onMoveItem: (fromIndex: number, direction: SortDirection) => void
+  onMoveItem: (fromIndex: number, direction: MoveDirection) => void
   onTogglePinnedItem: (itemId: string) => void
 }
 
@@ -66,7 +66,7 @@ type SortTileProps = {
   onDragStart: (index: number) => void
   onDragOver: (event: DragEvent<HTMLDivElement>) => void
   onDrop: (index: number) => void
-  onMove: (index: number, direction: SortDirection) => void
+  onMove: (index: number, direction: MoveDirection) => void
   onTogglePin: (itemId: string) => void
 }
 
@@ -208,15 +208,14 @@ function SortTile({
         </Box>
       </Paper>
       {pairAfter
-        ? (
-            <Divider
-              my="xs"
-              color="close.4"
-              label={<Badge size="xs" color="close" variant="light">paired</Badge>}
-              labelPosition="center"
-            />
-          )
-        : null}
+        && (
+          <Divider
+            my="xs"
+            color="close.4"
+            label={<Badge size="xs" color="close" variant="light">paired</Badge>}
+            labelPosition="center"
+          />
+        )}
     </Box>
   )
 }

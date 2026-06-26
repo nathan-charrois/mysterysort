@@ -11,8 +11,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'everyday-eight',
     number: 1,
     date: '2026-06-25',
-    rule: 'Approximate density',
-    answerLabel: 'Least dense to most dense',
+    axis: 'approximate_density',
     explanation: 'The order is based on approximate density in grams per cubic centimeter. Hollow or porous objects land much lower than compact solids.',
     items: [
       { id: 'ping-pong-ball', label: 'Ping-pong ball', value: 0.08, valueLabel: '0.08 g/cm3', note: 'Mostly enclosed air, so its effective density is very low.' },
@@ -30,8 +29,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'animal-clock',
     number: 2,
     date: '2026-06-26',
-    rule: 'Typical lifespan',
-    answerLabel: 'Shortest typical lifespan to longest',
+    axis: 'typical_lifespan',
     explanation: 'The hidden axis is the usual or widely cited lifespan for each animal, using rough real-world averages rather than record ages.',
     items: [
       { id: 'housefly', label: 'Housefly', value: 0.08, valueLabel: 'About 1 month', note: 'Adult houseflies usually live only a few weeks.' },
@@ -48,8 +46,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'sour-lineup',
     number: 3,
     date: '2026-06-27',
-    rule: 'Approximate pH',
-    answerLabel: 'Most acidic to most basic',
+    axis: 'approximate_ph',
     explanation: 'The answer sorts common liquids and mixtures by approximate pH. Lower pH means more acidic; higher pH means more basic.',
     items: [
       { id: 'lemon-juice', label: 'Lemon juice', value: 2.0, valueLabel: 'pH 2.0', note: 'Citric acid makes lemon juice strongly acidic.' },
@@ -67,8 +64,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'letter-cabinet',
     number: 4,
     date: '2026-06-28',
-    rule: 'Scrabble letter score',
-    answerLabel: 'Lowest word score to highest',
+    axis: 'scrabble_word_score',
     explanation: 'Each item is scored with standard English Scrabble letter values, then sorted from the lowest total to the highest total.',
     items: [
       { id: 'cat', label: 'cat', value: 5, valueLabel: '5 points', note: 'C is 3, A is 1, and T is 1.' },
@@ -86,8 +82,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'fast-company',
     number: 5,
     date: '2026-06-29',
-    rule: 'Approximate top speed',
-    answerLabel: 'Slowest to fastest',
+    axis: 'approximate_top_speed',
     explanation: 'The hidden axis is approximate top speed. The spread is intentionally wide, from a slow crawler to a high-speed diving bird.',
     items: [
       { id: 'garden-snail', label: 'Garden snail', value: 0.05, valueLabel: '0.05 km/h', note: 'A snail is dramatically slower than every other item here.' },
@@ -105,8 +100,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'kitchen-heat',
     number: 6,
     date: '2026-06-30',
-    rule: 'Approximate melting point',
-    answerLabel: 'Lowest melting point to highest',
+    axis: 'approximate_melting_point',
     explanation: 'The order follows approximate melting point. Familiar kitchen items bunch near room temperature before metals and salts jump much higher.',
     items: [
       { id: 'ice', label: 'Ice', value: 0, valueLabel: '0 C', note: 'Water ice melts at the freezing point of water.' },
@@ -124,8 +118,7 @@ export const PUZZLES: SortPuzzle[] = [
     catalogSlug: 'waiting-room',
     number: 7,
     date: '2026-07-01',
-    rule: 'Typical gestation period',
-    answerLabel: 'Shortest pregnancy to longest',
+    axis: 'typical_gestation_period',
     explanation: 'The hidden axis is typical gestation length. Smaller animals tend to be shorter, but the gaps are not evenly spaced.',
     items: [
       { id: 'mouse', label: 'Mouse', value: 20, valueLabel: '20 days', note: 'Mice have very short gestation periods.' },

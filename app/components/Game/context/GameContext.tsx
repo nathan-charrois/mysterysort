@@ -1,5 +1,7 @@
 import { createContext } from 'react'
 
+import { type AxisKey } from '~/data/axes'
+
 export type PuzzleItem = {
   id: string
   label: string
@@ -13,15 +15,14 @@ export type SortPuzzle = {
   catalogSlug: string
   number: number
   date: string
-  rule: string
-  answerLabel: string
+  axis: AxisKey
   explanation: string
   items: PuzzleItem[]
 }
 
 export type FeedbackKind = 'exact' | 'close' | 'far'
 export type GameStatus = 'playing' | 'won' | 'lost' | 'revealed'
-export type SortDirection = -1 | 1
+export type MoveDirection = -1 | 1
 
 export type ItemFeedback = {
   itemId: string
@@ -97,7 +98,7 @@ export type GameContextValue = {
   submitGuess: () => void
   revealAnswer: () => void
   shuffleLooseItems: () => void
-  moveItem: (fromIndex: number, direction: SortDirection) => void
+  moveItem: (fromIndex: number, direction: MoveDirection) => void
   reorderItem: (fromIndex: number, toIndex: number) => void
   togglePinnedItem: (itemId: string) => void
 }
