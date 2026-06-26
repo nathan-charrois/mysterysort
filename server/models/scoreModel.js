@@ -1,8 +1,6 @@
 import { db } from '../config/database.js'
 import { upsertGame } from './gameModel.js'
 
-const LEADERBOARD_LIMIT = 15
-
 function toScore(row) {
   if (!row) {
     return null
@@ -41,6 +39,7 @@ function toLeaderboardEntry(row) {
     rank: row.rank,
     playerId: row.player_id,
     username: row.username,
+    status: row.status,
     score: row.score,
     guessCount: row.guess_count,
     maxGuesses: row.max_guesses,
@@ -151,7 +150,7 @@ export function listScoresByPlayer(playerId) {
   `).all(playerId).map(toScore)
 }
 
-export function getLeaderboard(catalogSlug, currentPlayerId) {
+export function getLeaderboard(catalogSlug) {
   const rankedScoresQuery = `
     WITH ranked_scores AS (
       SELECT
@@ -164,6 +163,7 @@ export function getLeaderboard(catalogSlug, currentPlayerId) {
         ) AS rank,
         play_scores.player_id,
         players.username,
+        play_scores.status,
         play_scores.score,
         play_scores.guess_count,
         play_scores.max_guesses,
@@ -171,30 +171,18 @@ export function getLeaderboard(catalogSlug, currentPlayerId) {
       FROM play_scores
       INNER JOIN games ON games.id = play_scores.game_id
       INNER JOIN players ON players.id = play_scores.player_id
-      WHERE games.catalog_slug = ? AND play_scores.status = 'won'
+      WHERE games.catalog_slug = ? AND play_scores.status IN ('won', 'lost', 'revealed')
     )
   `
 
   const entries = db.prepare(`
     ${rankedScoresQuery}
-    SELECT rank, player_id, username, score, guess_count, max_guesses, completed_at
+    SELECT rank, player_id, username, status, score, guess_count, max_guesses, completed_at
     FROM ranked_scores
-    WHERE rank <= ?
     ORDER BY rank ASC
-  `).all(catalogSlug, LEADERBOARD_LIMIT).map(toLeaderboardEntry)
-
-  const currentPlayerEntry = currentPlayerId
-    ? toLeaderboardEntry(db.prepare(`
-        ${rankedScoresQuery}
-        SELECT rank, player_id, username, score, guess_count, max_guesses, completed_at
-        FROM ranked_scores
-        WHERE player_id = ?
-      `).get(catalogSlug, currentPlayerId))
-    : null
+  `).all(catalogSlug).map(toLeaderboardEntry)
 
   return {
     entries,
-    currentPlayerEntry,
-    limit: LEADERBOARD_LIMIT,
   }
 }

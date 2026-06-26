@@ -23,6 +23,10 @@ function toPlayer(row) {
   }
 }
 
+function isCompletedStatus(status) {
+  return status === 'won' || status === 'lost' || status === 'revealed'
+}
+
 export function createPlayer(username = buildDefaultUsername()) {
   const id = randomUUID()
   const trimmedUsername = username.trim() || buildDefaultUsername()
@@ -33,6 +37,41 @@ export function createPlayer(username = buildDefaultUsername()) {
   `).run(id, trimmedUsername)
 
   return getPlayer(id)
+}
+
+export function getPlayerStats(id) {
+  const scores = db.prepare(`
+    SELECT
+      play_scores.status,
+      games.puzzle_date
+    FROM play_scores
+    INNER JOIN games ON games.id = play_scores.game_id
+    WHERE play_scores.player_id = ? AND play_scores.status IN ('won', 'lost', 'revealed')
+    ORDER BY games.puzzle_date ASC
+  `).all(id)
+
+  let currentStreak = 0
+  let longestStreak = 0
+  let runningStreak = 0
+
+  for (const score of scores) {
+    if (score.status === 'won') {
+      runningStreak += 1
+      longestStreak = Math.max(longestStreak, runningStreak)
+      currentStreak = runningStreak
+    }
+    else {
+      runningStreak = 0
+      currentStreak = 0
+    }
+  }
+
+  return {
+    played: scores.filter(score => isCompletedStatus(score.status)).length,
+    won: scores.filter(score => score.status === 'won').length,
+    currentStreak,
+    longestStreak,
+  }
 }
 
 export function getPlayer(id) {

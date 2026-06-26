@@ -9,12 +9,23 @@ export const PLAYER_STORAGE_KEY = 'mysterysort.playerId'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const MIN_WIN_SCORE = 1
 const SCORE_BONUS_OFFSET = 1
+const playerRequests = new Map<string, Promise<Player>>()
+const leaderboardRequests = new Map<string, Promise<Leaderboard>>()
+const scoreRequests = new Map<string, Promise<unknown>>()
+let storedPlayerRequest: Promise<Player> | undefined
 
 export type Player = {
   id: string
   username: string
   createdAt: string
   updatedAt: string
+}
+
+export type PlayerStats = {
+  played: number
+  won: number
+  currentStreak: number
+  longestStreak: number
 }
 
 export type ApiGameInput = {
@@ -41,6 +52,7 @@ export type LeaderboardEntry = {
   rank: number
   playerId: string
   username: string
+  status: GameStatus
   score: number
   guessCount: number
   maxGuesses: number
@@ -49,12 +61,14 @@ export type LeaderboardEntry = {
 
 export type Leaderboard = {
   entries: LeaderboardEntry[]
-  currentPlayerEntry: LeaderboardEntry | null
-  limit: number
 }
 
 type PlayerResponse = {
   player: Player
+}
+
+type PlayerStatsResponse = {
+  stats: PlayerStats
 }
 
 type LeaderboardResponse = {
@@ -100,14 +114,28 @@ export async function createPlayer(username?: string) {
   })
 
   setStoredPlayerId(player.id)
+  playerRequests.set(player.id, Promise.resolve(player))
 
   return player
 }
 
 export async function getPlayer(playerId: string) {
-  const { player } = await requestJson<PlayerResponse>(`/api/players/${playerId}`)
+  const cachedRequest = playerRequests.get(playerId)
 
-  return player
+  if (cachedRequest) {
+    return cachedRequest
+  }
+
+  const playerRequest = requestJson<PlayerResponse>(`/api/players/${playerId}`)
+    .then(({ player }) => player)
+    .catch((error) => {
+      playerRequests.delete(playerId)
+      throw error
+    })
+
+  playerRequests.set(playerId, playerRequest)
+
+  return playerRequest
 }
 
 export async function updatePlayerUsername(playerId: string, username: string) {
@@ -116,44 +144,82 @@ export async function updatePlayerUsername(playerId: string, username: string) {
     body: JSON.stringify({ username }),
   })
 
+  playerRequests.set(player.id, Promise.resolve(player))
+
   return player
 }
 
+export async function getPlayerStats(playerId: string) {
+  const { stats } = await requestJson<PlayerStatsResponse>(`/api/players/${playerId}/stats`)
+
+  return stats
+}
+
 export async function getOrCreateStoredPlayer() {
+  if (storedPlayerRequest) {
+    return storedPlayerRequest
+  }
+
   const playerId = getStoredPlayerId()
 
   if (!playerId) {
-    return createPlayer()
+    storedPlayerRequest = createPlayer().catch((error) => {
+      storedPlayerRequest = undefined
+      throw error
+    })
+
+    return storedPlayerRequest
   }
 
-  try {
-    return await getPlayer(playerId)
-  }
-  catch {
-    return createPlayer()
-  }
+  storedPlayerRequest = getPlayer(playerId)
+    .catch(() => createPlayer())
+    .catch((error) => {
+      storedPlayerRequest = undefined
+      throw error
+    })
+
+  return storedPlayerRequest
 }
 
 export async function savePlayScore(score: ApiScoreInput) {
-  return requestJson('/api/scores', {
+  const scoreKey = getScoreRequestKey(score)
+  const cachedRequest = scoreRequests.get(scoreKey)
+
+  if (cachedRequest) {
+    return cachedRequest
+  }
+
+  const scoreRequest = requestJson('/api/scores', {
     method: 'POST',
     body: JSON.stringify(score),
   })
+    .catch((error) => {
+      scoreRequests.delete(scoreKey)
+      throw error
+    })
+
+  scoreRequests.set(scoreKey, scoreRequest)
+
+  return scoreRequest
 }
 
-export async function getLeaderboard(catalogSlug: string, playerId?: string) {
-  const searchParams = new URLSearchParams()
+export async function getLeaderboard(catalogSlug: string) {
+  const cachedRequest = leaderboardRequests.get(catalogSlug)
 
-  if (playerId) {
-    searchParams.set('playerId', playerId)
+  if (cachedRequest) {
+    return cachedRequest
   }
 
-  const queryString = searchParams.toString()
-  const { leaderboard } = await requestJson<LeaderboardResponse>(
-    `/api/games/${catalogSlug}/leaderboard${queryString ? `?${queryString}` : ''}`,
-  )
+  const leaderboardRequest = requestJson<LeaderboardResponse>(`/api/games/${catalogSlug}/leaderboard`)
+    .then(({ leaderboard }) => leaderboard)
+    .catch((error) => {
+      leaderboardRequests.delete(catalogSlug)
+      throw error
+    })
 
-  return leaderboard
+  leaderboardRequests.set(catalogSlug, leaderboardRequest)
+
+  return leaderboardRequest
 }
 
 export function buildGameInput(puzzle: SortPuzzle): ApiGameInput {
@@ -191,4 +257,26 @@ function calculateScore(save: PuzzleSave) {
   }
 
   return Math.max(MIN_WIN_SCORE, save.maxGuesses - save.guessCount + SCORE_BONUS_OFFSET)
+}
+
+function getScoreRequestKey(score: ApiScoreInput) {
+  return [
+    score.playerId,
+    score.game.catalogSlug,
+    score.status,
+    score.guessCount,
+    score.maxGuesses,
+    score.completedAt ?? '',
+    getPayloadUpdatedAt(score.payload),
+  ].join('|')
+}
+
+function getPayloadUpdatedAt(payload: unknown) {
+  if (typeof payload !== 'object' || payload === null || !('updatedAt' in payload)) {
+    return ''
+  }
+
+  const updatedAt = payload.updatedAt
+
+  return typeof updatedAt === 'string' ? updatedAt : ''
 }

@@ -27,7 +27,6 @@ import {
   shuffleLooseItems,
 } from '~/components/Sort/logic/sort'
 import {
-  CATALOG_QUERY_OPEN_VALUE,
   CATALOG_QUERY_PARAM,
   CATALOG_ROUTE_SLUG,
   MIN_GUESSES_LEFT,
@@ -144,10 +143,7 @@ export function GameProvider({ children, selectedCatalogSlug, catalogOpenFromRou
   }
 
   function openCatalog() {
-    const searchParams = new URLSearchParams(location.search)
-
-    searchParams.set(CATALOG_QUERY_PARAM, CATALOG_QUERY_OPEN_VALUE)
-    navigate(`${location.pathname}?${searchParams.toString()}`)
+    navigate(`/${CATALOG_ROUTE_SLUG}`)
   }
 
   function closeCatalog() {

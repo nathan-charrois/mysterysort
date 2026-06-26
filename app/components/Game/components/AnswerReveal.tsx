@@ -27,7 +27,7 @@ export function AnswerReveal() {
         <Text c="dimmed" size="sm">{axis.answerLabel}</Text>
         <Text mt="sm">{puzzle.explanation}</Text>
       </Box>
-      {save.status === 'won' ? <GameLeaderboard /> : null}
+      {save.status === 'won' || save.status === 'lost' ? <GameLeaderboard /> : null}
       <Divider />
       <Stack gap="xs">
         {puzzle.items.map((item, index) => (

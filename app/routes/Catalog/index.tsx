@@ -10,7 +10,6 @@ import {
   APP_TAGLINE,
   CATALOG_QUERY_OPEN_VALUE,
   CATALOG_QUERY_PARAM,
-  CATALOG_ROUTE_SLUG,
 } from '~/constants'
 
 export function meta({ }: MetaArgs) {
@@ -20,14 +19,13 @@ export function meta({ }: MetaArgs) {
 }
 
 export default function Catalog() {
-  const { catalogSlug } = useParams()
+  const { entryId } = useParams()
   const [searchParams] = useSearchParams()
-  const opensCatalogRoute = catalogSlug === CATALOG_ROUTE_SLUG || searchParams.get(CATALOG_QUERY_PARAM) === CATALOG_QUERY_OPEN_VALUE
-  const selectedCatalogSlug = catalogSlug === CATALOG_ROUTE_SLUG ? undefined : catalogSlug
+  const opensCatalogRoute = !entryId || searchParams.get(CATALOG_QUERY_PARAM) === CATALOG_QUERY_OPEN_VALUE
 
   return (
     <AppProvider>
-      <GameProvider selectedCatalogSlug={selectedCatalogSlug} catalogOpenFromRoute={opensCatalogRoute}>
+      <GameProvider selectedCatalogSlug={entryId} catalogOpenFromRoute={opensCatalogRoute}>
         <AppLayout
           badges={<GameBadges />}
           nav={<CatalogButton />}

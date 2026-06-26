@@ -52,11 +52,7 @@ export function listScoresByPlayerController(request, response) {
 }
 
 export function getLeaderboardController(request, response) {
-  const currentPlayerId = typeof request.query.playerId === 'string'
-    ? request.query.playerId
-    : undefined
-
   response.json({
-    leaderboard: getLeaderboard(request.params.catalogSlug, currentPlayerId),
+    leaderboard: getLeaderboard(request.params.catalogSlug),
   })
 }

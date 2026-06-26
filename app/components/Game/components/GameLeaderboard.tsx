@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Box, Divider, Paper, Stack, Table, Text, Title } from '@mantine/core'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { Anchor, Box, Paper, Stack, Table, Text, Title } from '@mantine/core'
 
 import { useGame } from '~/components/Game/hooks/useGame'
 import {
   buildScoreInput,
   getLeaderboard,
+  getOrCreateStoredPlayer,
   getStoredPlayerId,
   type Leaderboard,
   type LeaderboardEntry,
@@ -19,28 +21,12 @@ function formatGuessCount(entry: LeaderboardEntry) {
   return `${entry.guessCount}/${entry.maxGuesses}`
 }
 
-function getVisibleEntries(leaderboard: Leaderboard, playerId?: string) {
-  const currentPlayerIsRanked = leaderboard.entries.some(entry => isCurrentPlayer(entry, playerId))
-
-  if (!leaderboard.currentPlayerEntry || currentPlayerIsRanked) {
-    return {
-      entries: leaderboard.entries,
-      separatedCurrentPlayerEntry: null,
-    }
-  }
-
-  return {
-    entries: leaderboard.entries,
-    separatedCurrentPlayerEntry: leaderboard.currentPlayerEntry,
-  }
-}
-
 export function GameLeaderboard() {
   const { puzzle, save } = useGame()
   const [leaderboard, setLeaderboard] = useState<Leaderboard | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
-  const playerId = getStoredPlayerId()
+  const [playerId, setPlayerId] = useState(getStoredPlayerId)
 
   useEffect(() => {
     let isMounted = true
@@ -50,11 +36,12 @@ export function GameLeaderboard() {
       setLoadFailed(false)
 
       try {
-        if (playerId) {
-          await savePlayScore(buildScoreInput(playerId, puzzle, save))
-        }
+        const player = await getOrCreateStoredPlayer()
 
-        const nextLeaderboard = await getLeaderboard(puzzle.catalogSlug, playerId)
+        setPlayerId(player.id)
+        await savePlayScore(buildScoreInput(player.id, puzzle, save))
+
+        const nextLeaderboard = await getLeaderboard(puzzle.catalogSlug)
 
         if (isMounted) {
           setLeaderboard(nextLeaderboard)
@@ -77,18 +64,7 @@ export function GameLeaderboard() {
     return () => {
       isMounted = false
     }
-  }, [playerId, puzzle, save])
-
-  const visibleEntries = useMemo(() => {
-    if (!leaderboard) {
-      return {
-        entries: [],
-        separatedCurrentPlayerEntry: null,
-      }
-    }
-
-    return getVisibleEntries(leaderboard, playerId)
-  }, [leaderboard, playerId])
+  }, [puzzle, save])
 
   if (isLoading) {
     return (
@@ -106,7 +82,7 @@ export function GameLeaderboard() {
     )
   }
 
-  if (!visibleEntries.entries.length && !visibleEntries.separatedCurrentPlayerEntry) {
+  if (!leaderboard.entries.length) {
     return (
       <Paper p="md" withBorder>
         <Title order={3} size="h4">Leaderboard</Title>
@@ -120,37 +96,25 @@ export function GameLeaderboard() {
       <Stack gap="sm">
         <Box>
           <Title order={3} size="h4">Leaderboard</Title>
-          <Text size="sm" c="dimmed">{`Top ${leaderboard.limit} solved scores`}</Text>
+          <Text size="sm" c="dimmed">All completed scores for this puzzle</Text>
         </Box>
         <Table verticalSpacing="xs" horizontalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>#</Table.Th>
               <Table.Th>Player</Table.Th>
               <Table.Th>Score</Table.Th>
-              <Table.Th>Guesses</Table.Th>
+              <Table.Th>Guess #</Table.Th>
+              <Table.Th>Rank #</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {visibleEntries.entries.map(entry => (
+            {leaderboard.entries.map(entry => (
               <LeaderboardRow
                 key={entry.playerId}
                 entry={entry}
                 isHighlighted={isCurrentPlayer(entry, playerId)}
               />
             ))}
-            {visibleEntries.separatedCurrentPlayerEntry
-              ? (
-                  <>
-                    <Table.Tr>
-                      <Table.Td colSpan={4}>
-                        <Divider label="Your rank" labelPosition="center" />
-                      </Table.Td>
-                    </Table.Tr>
-                    <LeaderboardRow entry={visibleEntries.separatedCurrentPlayerEntry} isHighlighted />
-                  </>
-                )
-              : null}
           </Table.Tbody>
         </Table>
       </Stack>
@@ -166,16 +130,18 @@ function LeaderboardRow({ entry, isHighlighted }: { entry: LeaderboardEntry, isH
       })}
     >
       <Table.Td>
-        <Text fw={isHighlighted ? 750 : 500}>{entry.rank}</Text>
-      </Table.Td>
-      <Table.Td>
-        <Text fw={isHighlighted ? 750 : 500}>{entry.username}</Text>
+        <Anchor component={Link} to={`/player/${entry.playerId}`} fw={isHighlighted ? 750 : 500}>
+          {entry.username}
+        </Anchor>
       </Table.Td>
       <Table.Td>
         <Text fw={isHighlighted ? 750 : 500}>{entry.score}</Text>
       </Table.Td>
       <Table.Td>
         <Text fw={isHighlighted ? 750 : 500}>{formatGuessCount(entry)}</Text>
+      </Table.Td>
+      <Table.Td>
+        <Text fw={isHighlighted ? 750 : 500}>{entry.rank}</Text>
       </Table.Td>
     </Table.Tr>
   )

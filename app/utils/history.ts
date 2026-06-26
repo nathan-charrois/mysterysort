@@ -2,7 +2,6 @@ import {
   type PuzzleSave,
   type SortPuzzle,
   type StoredHistory,
-  type StoredStats,
 } from '~/components/Game/context/GameContext'
 import {
   HISTORY_STORAGE_KEY,
@@ -13,18 +12,10 @@ type LegacyPuzzleSave = PuzzleSave & {
   puzzleId?: string
 }
 
-const EMPTY_STATS: StoredStats = {
-  played: 0,
-  won: 0,
-  currentStreak: 0,
-  longestStreak: 0,
-}
-
 export const EMPTY_HISTORY: StoredHistory = {
   version: HISTORY_VERSION,
   games: {},
   sortedPuzzleNames: [],
-  stats: EMPTY_STATS,
 }
 
 export function readStoredHistory(puzzles: SortPuzzle[]) {
@@ -76,7 +67,6 @@ export function buildStoredHistory(games: Record<string, PuzzleSave>, puzzles: S
     version: HISTORY_VERSION,
     games: normalizedGames,
     sortedPuzzleNames,
-    stats: calculateStats(normalizedGames, puzzles),
   } satisfies StoredHistory
 }
 
@@ -112,43 +102,4 @@ function normalizePuzzleName(save: PuzzleSave, puzzle: SortPuzzle) {
     ...nextSave,
     puzzleName: puzzle.name,
   }
-}
-
-function calculateStats(games: Record<string, PuzzleSave>, puzzles: SortPuzzle[]): StoredStats {
-  const completedGames = Object.values(games).filter(isCompletedGame)
-  const won = completedGames.filter(game => game.status === 'won').length
-  const gamesByPuzzleName = new Map(Object.entries(games))
-  let currentStreak = 0
-  let longestStreak = 0
-  let runningStreak = 0
-
-  for (const puzzle of [...puzzles].sort((left, right) => left.date.localeCompare(right.date))) {
-    const game = gamesByPuzzleName.get(puzzle.name)
-
-    if (!game || game.status === 'playing') {
-      continue
-    }
-
-    if (game.status === 'won') {
-      runningStreak += 1
-      longestStreak = Math.max(longestStreak, runningStreak)
-      currentStreak = runningStreak
-    }
-    else {
-      runningStreak = 0
-      currentStreak = 0
-    }
-  }
-
-  return {
-    played: completedGames.length,
-    won,
-    currentStreak,
-    longestStreak,
-    updatedAt: new Date().toISOString(),
-  }
-}
-
-function isCompletedGame(game: PuzzleSave) {
-  return game.status === 'won' || game.status === 'lost' || game.status === 'revealed'
 }

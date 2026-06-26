@@ -536,5 +536,5 @@ export function getDailyPuzzle(date = new Date()) {
 }
 
 export function getPuzzlePath(puzzle: SortPuzzle) {
-  return `/${puzzle.catalogSlug}`
+  return `/catalog/${puzzle.catalogSlug}`
 }

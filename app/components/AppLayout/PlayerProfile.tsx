@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import {
   CheckmarkCircle02Icon,
   Edit01Icon,
   User02Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ActionIcon, Group, Text, TextInput } from '@mantine/core'
+import { ActionIcon, Group, Text, TextInput, UnstyledButton } from '@mantine/core'
 
 import {
   ICON_SIZE,
@@ -20,6 +21,7 @@ import {
 const PROFILE_ICON_SIZE = 16
 
 export function PlayerProfile() {
+  const navigate = useNavigate()
   const [player, setPlayer] = useState<Player | null>(null)
   const [draftUsername, setDraftUsername] = useState('')
   const [isEditing, setIsEditing] = useState(false)
@@ -105,8 +107,12 @@ export function PlayerProfile() {
 
   return (
     <Group gap={6} wrap="nowrap">
-      <HugeiconsIcon icon={User02Icon} size={PROFILE_ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
-      <Text size="sm" fw={650}>{player.username}</Text>
+      <UnstyledButton onClick={() => navigate(`/player/${player.id}`)}>
+        <Group gap={6} wrap="nowrap">
+          <HugeiconsIcon icon={User02Icon} size={PROFILE_ICON_SIZE} strokeWidth={ICON_STROKE_WIDTH} />
+          <Text size="sm" fw={650}>{player.username}</Text>
+        </Group>
+      </UnstyledButton>
       <ActionIcon
         aria-label="Edit username"
         size="sm"

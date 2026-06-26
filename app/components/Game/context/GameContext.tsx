@@ -62,19 +62,10 @@ export type PuzzleSave = {
   winStreakAtCompletion?: number
 }
 
-export type StoredStats = {
-  played: number
-  won: number
-  currentStreak: number
-  longestStreak: number
-  updatedAt?: string
-}
-
 export type StoredHistory = {
   version: 1
   games: Record<string, PuzzleSave>
   sortedPuzzleNames: string[]
-  stats: StoredStats
 }
 
 export type GameContextValue = {

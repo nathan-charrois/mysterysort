@@ -1,6 +1,7 @@
 import {
   createPlayer,
   getPlayer,
+  getPlayerStats,
   updatePlayer,
 } from '../models/playerModel.js'
 
@@ -19,6 +20,15 @@ export function getPlayerController(request, response) {
   }
 
   response.json({ player })
+}
+
+export function getPlayerStatsController(request, response) {
+  if (!getPlayer(request.params.playerId)) {
+    response.status(404).json({ error: 'Player not found.' })
+    return
+  }
+
+  response.json({ stats: getPlayerStats(request.params.playerId) })
 }
 
 export function updatePlayerController(request, response) {
